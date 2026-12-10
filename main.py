@@ -16,8 +16,13 @@ def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     assert 1 <= len(TEXT) <= 700, f"entry is {len(TEXT)} chars, limit 700"
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    assert "\n" not in TEXT, "entry must be a single block with no newlines"
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(TEXT)
+    # Verify what was written: a truncated or empty entry must fail loudly.
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == TEXT, "entry.txt does not match the entry"
 
 if __name__ == "__main__":
     main()
