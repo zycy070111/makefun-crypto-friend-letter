@@ -12,17 +12,20 @@ TEXT = (
     "Take a breath, learn the one thing this cost you, and keep going. You have got this."
 )
 
+def write_entry(path, text):
+    """Write the entry and read it back; a partial write must fail loudly."""
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == text, "entry.txt does not match the entry"
+
+
 def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     assert 1 <= len(TEXT) <= 700, f"entry is {len(TEXT)} chars, limit 700"
     assert "\n" not in TEXT, "entry must be a single block with no newlines"
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(TEXT)
-    # Verify what was written: a truncated or empty entry must fail loudly.
-    with open(path, encoding="utf-8") as f:
-        assert f.read() == TEXT, "entry.txt does not match the entry"
+    write_entry(os.path.join(out_dir, "entry.txt"), TEXT)
 
 if __name__ == "__main__":
     main()
